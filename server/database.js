@@ -3,20 +3,25 @@ import initSqlJs from 'sql.js';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'fs';
+import { tmpdir } from 'os';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-// Database path
-const dataDir = join(__dirname, '..', 'data');
+// Check if running on Vercel
+const isVercel = process.env.VERCEL === '1';
+
+// Database path - use /tmp on Vercel, local data folder otherwise
+const dataDir = isVercel ? tmpdir() : join(__dirname, '..', 'data');
 const dbPath = join(dataDir, 'kertasnalar.db');
 
-// Ensure data directory exists
-if (!existsSync(dataDir)) {
+// Ensure data directory exists (only for local development)
+if (!isVercel && !existsSync(dataDir)) {
   mkdirSync(dataDir, { recursive: true });
 }
 
 console.log('Database path:', dbPath);
+console.log('Running on Vercel:', isVercel);
 
 let db = null;
 
